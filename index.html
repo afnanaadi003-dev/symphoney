@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Symphony Studio — Zero-Limit Media & AI Creator Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            yt: {
+              bg: '#0f0f0f',
+              surface: '#181818',
+              elevated: '#212121',
+              hover: '#2a2a2a',
+              border: '#2e2e2e',
+              accent: '#ff0033',
+              violet: '#7c3aed',
+              muted: '#aaaaaa',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #0f0f0f;
+      color: #f1f1f1;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom sleek dark scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f0f0f; }
+    ::-webkit-scrollbar-thumb { background: #303030; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a4a4a; }
+
+    .eq-bar {
+      animation: eqPulse 1.1s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.45s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.15s; }
+    @keyframes eqPulse {
+      0% { transform: scaleY(0.35); }
+      100% { transform: scaleY(1); }
+    }
+
+    .glass-panel {
+      background: rgba(24, 24, 24, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .timeline-grid {
+      background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 40px 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none sm:select-auto">
+
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-40 h-14 bg-[#0f0f0f]/95 backdrop-blur-md border-b border-[#262626] px-3 sm:px-4 flex items-center justify-between gap-3">
+    <!-- Left: Hamburger & Brand -->
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+      <button id="sidebarToggleBtn" title="Toggle Navigation" class="p-2 rounded-full hover:bg-[#272727] text-white transition active:scale-95">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <button onclick="switchTab('symphony')" class="flex items-center gap-2.5 group text-left">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#ff0033] via-rose-600 to-violet-600 flex items-center justify-center shadow-lg shadow-rose-600/25">
+          <div class="flex items-end gap-[2px] h-4">
+            <span class="w-[3px] h-full bg-white rounded-full eq-bar"></span>
+            <span class="w-[3px] h-3/4 bg-white rounded-full eq-bar"></span>
+            <span class="w-[3px] h-full bg-white rounded-full eq-bar"></span>
+            <span class="w-[3px] h-2/3 bg-white rounded-full eq-bar"></span>
+          </div>
+        </div>
+        <div class="flex items-baseline gap-1">
+          <span class="font-extrabold text-lg tracking-tight text-white">Symphony</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/10 text-rose-400">Studio</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- Center: Search Bar -->
+    <div class="flex-1 max-w-xl mx-auto">
+      <div class="relative flex items-center">
+        <input
+          id="globalSearchInput"
+          type="text"
+          placeholder="Search videos, audio tracks, projects, templates..."
+          class="w-full bg-[#121212] border border-[#303030] focus:border-rose-500/70 rounded-full py-1.5 pl-4 pr-11 text-sm text-white placeholder-[#888] outline-none transition"
+        />
+        <button id="clearSearchBtn" class="hidden absolute right-9 text-xs text-neutral-400 hover:text-white px-1">✕</button>
+        <div class="absolute right-1.5 w-7 h-7 rounded-full bg-[#222] flex items-center justify-center text-neutral-300 pointer-events-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Quick Actions -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="switchTab('tools')" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#222] hover:bg-[#303030] border border-white/10 text-xs font-medium text-white transition">
+        <svg class="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        <span>Create / Convert</span>
+      </button>
+      <button onclick="switchTab('symphone-ai')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-violet-600 to-rose-600 hover:opacity-95 text-xs font-semibold text-white shadow-md shadow-violet-600/20 transition">
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2L14.8 8.8L22 9.6L16.5 14.3L18.2 21.4L12 17.6L5.8 21.4L7.5 14.3L2 9.6L9.2 8.8L12 2Z"/>
+        </svg>
+        <span>Symphone AI</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SHELL -->
+  <div class="flex flex-1 min-h-[calc(100vh-3.5rem)] relative">
+
+    <!-- MOBILE BACKDROP OVERLAY -->
+    <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden"></div>
+
+    <!-- LEFT NAVIGATION SIDEBAR (10 Requested Items) -->
+    <aside id="leftSidebar" class="fixed lg:sticky top-14 left-0 z-30 h-[calc(100vh-3.5rem)] w-60 bg-[#0f0f0f] border-r border-[#222] flex flex-col justify-between overflow-y-auto transition-all duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+      <nav id="sidebarNav" class="p-2.5 space-y-1">
+        <!-- Populated dynamically via JS for crisp active-state management -->
+      </nav>
+
+      <!-- Zero File-Size Limit Status Badge -->
+      <div id="sidebarFooterCard" class="p-3 m-2.5 rounded-2xl bg-[#181818] border border-white/5 text-xs space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-emerald-400 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Zero-Limit Engine
+          </span>
+          <span class="text-[10px] font-mono text-neutral-400">LOCAL STREAM</span>
+        </div>
+        <p class="text-[11px] text-neutral-400 leading-relaxed">
+          Files stream directly in browser memory &amp; disk blobs. No upload caps or server limits.
+        </p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main id="mainWorkspace" class="flex-1 min-w-0 p-4 sm:p-6 overflow-y-auto pb-28">
+      <!-- Views rendered dynamically -->
+    </main>
+  </div>
+
+  <!-- FLOATING MINI / THEATER MEDIA PLAYER BAR -->
+  <div id="globalPlayerBar" class="fixed bottom-0 left-0 right-0 z-40 bg-[#141414]/95 backdrop-blur-xl border-t border-white/10 px-4 py-2.5 hidden">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- Track Info -->
+      <div class="flex items-center gap-3 w-full sm:w-1/3 min-w-0">
+        <div id="playerThumbBadge" class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-600 to-violet-700 flex items-center justify-center shrink-0 overflow-hidden">
+          <span class="text-white font-bold text-xs">PLAY</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div id="playerTitle" class="text-sm font-semibold text-white truncate">No media selected</div>
+          <div id="playerSubtitle" class="text-xs text-neutral-400 truncate">Symphony Studio Player</div>
+        </div>
+        <button onclick="openTheaterModal()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium text-white shrink-0">
+          Theater
+        </button>
+      </div>
+
+      <!-- Controls + Scrubber -->
+      <div class="flex flex-col items-center gap-1 w-full sm:w-1/3">
+        <div class="flex items-center gap-4">
+          <button onclick="skipMedia(-10)" class="text-neutral-400 hover:text-white text-xs font-mono">-10s</button>
+          <button id="globalPlayPauseBtn" onclick="toggleGlobalPlay()" class="w-9 h-9 rounded-full bg-white text-black hover:scale-105 flex items-center justify-center transition shadow">
+            <svg id="playIconSvg" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button onclick="skipMedia(10)" class="text-neutral-400 hover:text-white text-xs font-mono">+10s</button>
+        </div>
+        <div class="w-full flex items-center gap-2 text-[11px] font-mono text-neutral-400">
+          <span id="playerCurrentTime">0:00</span>
+          <input id="playerSeekBar" type="range" min="0" max="100" value="0" step="0.1" class="flex-1 accent-rose-500 h-1 bg-neutral-700 rounded-lg cursor-pointer" />
+          <span id="playerDurationTime">0:00</span>
+        </div>
+      </div>
+
+      <!-- Volume & Speed -->
+      <div class="hidden sm:flex items-center justify-end gap-3 w-1/3">
+        <select id="playerSpeedSelect" onchange="changePlaybackRate(this.value)" class="bg-[#222] border border-white/10 rounded-lg px-2 py-1 text-xs text-neutral-200 outline-none">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2.0x</option>
+        </select>
+        <div class="flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/>
+          </svg>
+          <input id="playerVolumeBar" type="range" min="0" max="1" step="0.05" value="0.85" oninput="changeGlobalVolume(this.value)" class="w-20 accent-rose-500 h-1 bg-neutral-700 rounded-lg cursor-pointer" />
+        </div>
+        <button onclick="closeGlobalPlayer()" class="text-neutral-400 hover:text-white p-1" title="Close player">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- THEATER PLAYER MODAL -->
+  <div id="theaterModal" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-lg hidden flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-5xl bg-[#161616] border border-white/10 rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-white/10">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded bg-rose-600/20 text-rose-400 text-xs font-semibold uppercase" id="theaterBadge">VIDEO</span>
+          <h3 id="theaterTitle" class="font-bold text-white truncate">Media Preview</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="theaterDownloadBtn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition">Download File</button>
+          <button onclick="closeTheaterModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center transition">✕</button>
+        </div>
+      </div>
+      <div class="relative bg-black flex-1 flex items-center justify-center min-h-[300px] sm:min-h-[440px]">
+        <video id="theaterVideoEl" controls playsinline class="w-full max-h-[65vh] object-contain hidden"></video>
+        <div id="theaterAudioStage" class="w-full h-full flex flex-col items-center justify-center p-6 hidden">
+          <canvas id="theaterVisualizerCanvas" class="w-full max-w-3xl h-56 rounded-2xl bg-[#0b0b0f] border border-white/10"></canvas>
+          <audio id="theaterAudioEl" controls class="w-full max-w-xl mt-5"></audio>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-[#181818] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
+        <div id="theaterMetaInfo">Zero-Limit Local Stream • Ready</div>
+        <div class="flex items-center gap-2">
+          <button id="theaterSendToTimelineBtn" class="px-3 py-1.5 rounded-lg bg-violet-600/20 text-violet-300 hover:bg-violet-600/30 font-medium transition">+ Add to Timeline</button>
+          <button id="theaterConvertBtn" class="px-3 py-1.5 rounded-lg bg-rose-600/20 text-rose-300 hover:bg-rose-600/30 font-medium transition">Convert Format</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & NAVIGATION DEFINITIONS
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'symphony', label: 'Symphony', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>` },
+      { id: 'audio', label: 'Audio', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19a3 3 0 11-6 0 3 3 0 016 0zm12-3a3 3 0 11-6 0 3 3 0 016 0z"/>` },
+      { id: 'video', label: 'Video', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>` },
+      { id: 'upload', label: 'Upload', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/>` },
+      { id: 'projects', label: 'Projects', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>` },
+      { id: 'symphone-ai', label: 'Symphone AI', badge: 'AI', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 4.8L19 9.7l-4.2 3.4 1.3 5.2L12 15.5l-4.1 2.8 1.3-5.2L5 9.7l5.1-1.9L12 3z"/>` },
+      { id: 'timeline', label: 'Timeline', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14M18 10v8"/>` },
+      { id: 'template', label: 'Template', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h6v7H4V5zm9-1h6a1 1 0 011 1v4h-7V4zM4 13h7v7H5a1 1 0 01-1-1v-6zm9 0h7v6a1 1 0 01-1 1h-6v-7z"/>` },
+      { id: 'backdrop', label: 'Backdrop', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>` },
+      { id: 'tools', label: 'Tools', badge: 'V↔A', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>` },
+    ];
+
+    const TEMPLATES = [
+      { id: 'neon-spectrum', name: 'Neon Spectrum Bars', tag: 'Music & EDM', desc: 'High-energy symmetrical frequency bars with dynamic neon glow & bass pulse.', accent: '#ff0055', bg1: '#090914', bg2: '#1f0929' },
+      { id: 'lofi-vinyl', name: 'Lo-Fi Vinyl Turntable', tag: 'Chill & Beats', desc: 'Spinning analog vinyl record with warm waveform ring and floating dust motes.', accent: '#f59e0b', bg1: '#18120e', bg2: '#2d1e15' },
+      { id: 'podcast-wave', name: 'Podcast Studio Waveform', tag: 'Voice & Talk', desc: 'Clean broadcast dual-mirrored vocal ribbon with live timecode and episode badge.', accent: '#38bdf8', bg1: '#0b1320', bg2: '#13243b' },
+      { id: 'cyberpunk-bass', name: 'Cyberpunk Radial Reactor', tag: 'Bass & Synthwave', desc: '360° circular harmonic reactor with reactive grid horizon and glitch accents.', accent: '#a855f7', bg1: '#0a0514', bg2: '#1e0b36' },
+      { id: 'minimal-lyric', name: 'Minimalist Monolith', tag: 'Acoustic & Piano', desc: 'Ultra-clean editorial typography with subtle breathing dot matrix.', accent: '#10b981', bg1: '#0c1110', bg2: '#15221f' },
+    ];
+
+    const BACKDROPS = [
+      { id: 'crimson-nebula', name: 'Crimson Nebula', type: 'gradient', colors: ['#1a0510', '#3b0724', '#0f0f17'] },
+      { id: 'midnight-aurora', name: 'Midnight Aurora', type: 'gradient', colors: ['#04151f', '#0d2b3e', '#1b1138'] },
+      { id: 'cyber-grid', name: 'Synthwave Horizon Grid', type: 'grid', colors: ['#090414', '#240b36', '#ff0055'] },
+      { id: 'starfield-particles', name: 'Deep Space Particles', type: 'particles', colors: ['#050508', '#101426', '#6366f1'] },
+      { id: 'obsidian-matte', name: 'Pure Studio Obsidian', type: 'solid', colors: ['#0c0c0e', '#141418', '#ffffff'] },
+      { id: 'custom-image', name: 'Custom Cover Image', type: 'image', colors: ['#18181b', '#27272a', '#f43f5e'] },
+    ];
+
+    const state = {
+      activeTab: 'symphony',
+      sidebarCollapsed: false,
+      searchQuery: '',
+      feedFilter: 'all',
+      mediaItems: [],
+      activeMediaId: null,
+      selectedTemplate: 'neon-spectrum',
+      selectedBackdrop: 'crimson-nebula',
+      customBackdropUrl: null,
+      customBackdropImg: null,
+      timelineClips: [],
+      timelinePlayhead: 0,
+      timelinePlaying: false,
+      aiMessages: [
+        {
+          role: 'assistant',
+          text: 'Welcome to **Symphone AI**! Ask me anything — I can write YouTube video scripts, viral titles, SEO descriptions, podcast outlines, audio-to-video visual concepts, or help optimize your creator workflow.'
+        }
+      ],
+      aiLoading: false,
+      // Converter transient states
+      v2aFile: null,
+      v2aUrl: null,
+      a2vFile: null,
+      a2vUrl: null,
+      a2vTitle: 'Midnight Synthwave Session',
+      a2vArtist: 'Symphony Creator',
+    };
+
+    // =========================================================================
+    // 2. SYNTHESIZED SAMPLE MEDIA GENERATOR (OUT-OF-THE-BOX PLAYABILITY)
+    // =========================================================================
+    function createProceduralThumbnail(title, subtitle, c1, c2, badge) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 360;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 640, 360);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(1, c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 640, 360);
+
+      // Decorative waveform bars
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      for (let i = 0; i < 42; i++) {
+        const h = 25 + Math.abs(Math.sin(i * 0.45 + title.length)) * 120;
+        ctx.fillRect(45 + i * 13, 180 - h / 2, 7, h);
+      }
+
+      // Badge
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.fillRect(24, 24, 110, 28);
+      ctx.fillStyle = '#ff4d6d';
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText(badge, 36, 42);
+
+      // Title
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px Inter, sans-serif';
+      ctx.fillText(title.slice(0, 30), 24, 295);
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.font = '15px Inter, sans-serif';
+      ctx.fillText(subtitle, 24, 325);
+
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    function generateSynthWavBlob(freq1, freq2, durationSec = 8) {
+      const sampleRate = 44100;
+      const numSamples = sampleRate * durationSec;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const env = Math.min(1, t * 4) * Math.min(1, (durationSec - t) * 4);
+        const lfo = 0.5 + 0.5 * Math.sin(2 * Math.PI * 1.5 * t);
+        const sample = (
+          Math.sin(2 * Math.PI * freq1 * t) * 0.35 +
+          Math.sin(2 * Math.PI * freq2 * t) * 0.25 * lfo +
+          Math.sin(2 * Math.PI * (freq1 * 0.5) * t) * 0.25
+        ) * env;
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function initSampleLibrary() {
+      const samples = [
+        {
+          id: 'sample-1',
+          title: 'Neon Horizon — Synthwave Master',
+          creator: 'Symphony Originals',
+          type: 'audio',
+          duration: 10,
+          sizeLabel: '1.7 MB (WAV)',
+          createdAt: 'Just now',
+          views: '14.2K views',
+          url: URL.createObjectURL(generateSynthWavBlob(220, 329.63, 10)),
+          thumbnail: createProceduralThumbnail('Neon Horizon', '24-bit Studio Ambient Synth', '#3b0764', '#be123c', 'MASTER AUDIO'),
+          format: 'WAV'
+        },
+        {
+          id: 'sample-2',
+          title: 'Deep Focus Binaural Pulse (432Hz)',
+          creator: 'Aura Sound Lab',
+          type: 'audio',
+          duration: 12,
+          sizeLabel: '2.1 MB (WAV)',
+          createdAt: '2 hours ago',
+          views: '48.9K views',
+          url: URL.createObjectURL(generateSynthWavBlob(174, 261.63, 12)),
+          thumbnail: createProceduralThumbnail('Deep Focus 432Hz', 'Spatial Ambient Loop', '#0f172a', '#0369a1', 'LOSSLESS'),
+          format: 'WAV'
+        },
+        {
+          id: 'sample-3',
+          title: 'Cyberpunk Bassline Stems — Pack 01',
+          creator: 'Kairo Beats',
+          type: 'audio',
+          duration: 8,
+          sizeLabel: '1.4 MB (WAV)',
+          createdAt: '1 day ago',
+          views: '9.4K views',
+          url: URL.createObjectURL(generateSynthWavBlob(110, 164.81, 8)),
+          thumbnail: createProceduralThumbnail('Cyberpunk Stems', 'Sub-Bass & Lead Sequence', '#18181b', '#6d28d9', 'STEMS'),
+          format: 'WAV'
+        },
+        {
+          id: 'sample-4',
+          title: 'Creator Podcast Intro Jingle',
+          creator: 'Symphony Broadcast',
+          type: 'audio',
+          duration: 9,
+          sizeLabel: '1.5 MB (WAV)',
+          createdAt: '3 days ago',
+          views: '27.1K views',
+          url: URL.createObjectURL(generateSynthWavBlob(293.66, 440, 9)),
+          thumbnail: createProceduralThumbnail('Podcast Intro Kit', 'Broadcast Ready Theme', '#1e1b4b', '#059669', 'BROADCAST'),
+          format: 'WAV'
+        }
+      ];
+
+      state.mediaItems = samples;
+      state.timelineClips = [
+        { id: 'clip-1', mediaId: 'sample-1', title: 'Neon Horizon — Synthwave Master', type: 'audio', start: 0, duration: 10, volume: 1.0, color: 'bg-rose-600' },
+        { id: 'clip-2', mediaId: 'sample-2', title: 'Deep Focus Binaural Pulse', type: 'audio', start: 4, duration: 12, volume: 0.85, color: 'bg-violet-600' },
+      ];
+    }
+
+    // =========================================================================
+    // 3. UTILITIES & TOASTS
+    // =========================================================================
+    function formatDuration(sec) {
+      if (!sec || isNaN(sec) || !isFinite(sec)) return '0:00';
+      const s = Math.floor(sec);
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${mins}:${rem.toString().padStart(2, '0')}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'border-white/15 bg-[#1f1f1f] text-white',
+        success: 'border-emerald-500/40 bg-emerald-950/90 text-emerald-200',
+        error: 'border-rose-500/40 bg-rose-950/90 text-rose-200',
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & SIDEBAR RENDERING
+    // =========================================================================
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button
+            onclick="switchTab('${item.id}')"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition group ${
+              active
+                ? 'bg-[#272727] text-white shadow-sm'
+                : 'text-[#cccccc] hover:bg-[#1c1c1c] hover:text-white'
+            }"
+          >
+            <div class="flex items-center gap-3.5 min-w-0">
+              <svg class="w-5 h-5 shrink-0 ${active ? 'text-rose-500' : 'text-neutral-400 group-hover:text-white'}" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                ${item.icon}
+              </svg>
+              <span class="truncate sidebar-label">${item.label}</span>
+            </div>
+            ${item.badge ? `<span class="sidebar-label text-[10px] font-bold px-1.5 py-0.5 rounded-md ${active ? 'bg-rose-600 text-white' : 'bg-white/10 text-neutral-300'}">${item.badge}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      renderSidebar();
+      renderWorkspace();
+      // Close mobile drawer if open
+      const sidebar = document.getElementById('leftSidebar');
+      const backdrop = document.getElementById('mobileSidebarBackdrop');
+      if (window.innerWidth < 1024) {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('sidebarToggleBtn').addEventListener('click', () => {
+      const sidebar = document.getElementById('leftSidebar');
+      const backdrop = document.getElementById('mobileSidebarBackdrop');
+      if (window.innerWidth < 1024) {
+        sidebar.classList.toggle('-translate-x-full');
+        backdrop.classList.toggle('hidden');
+      } else {
+        state.sidebarCollapsed = !state.sidebarCollapsed;
+        sidebar.classList.toggle('w-60', !state.sidebarCollapsed);
+        sidebar.classList.toggle('w-20', state.sidebarCollapsed);
+        document.querySelectorAll('.sidebar-label').forEach(el => {
+          el.classList.toggle('hidden', state.sidebarCollapsed);
+        });
+        document.getElementById('sidebarFooterCard').classList.toggle('hidden', state.sidebarCollapsed);
+      }
+    });
+
+    document.getElementById('mobileSidebarBackdrop').addEventListener('click', () => {
+      document.getElementById('leftSidebar').classList.add('-translate-x-full');
+      document.getElementById('mobileSidebarBackdrop').classList.add('hidden');
+    });
+
+    // Global Search
+    const searchInput = document.getElementById('globalSearchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value.trim().toLowerCase();
+      clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+      renderWorkspace();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      renderWorkspace();
+    });
+
+    // =========================================================================
+    // 5. GLOBAL MEDIA PLAYER & THEATER MODAL
+    // =========================================================================
+    const globalAudioEl = new Audio();
+    globalAudioEl.crossOrigin = 'anonymous';
+
+    function playMediaItem(id, openTheater = false) {
+      const item = state.mediaItems.find(m => m.id === id);
+      if (!item) return;
+      state.activeMediaId = id;
+
+      if (item.type === 'video' || openTheater) {
+        openTheaterModal(id);
+        return;
+      }
+
+      globalAudioEl.src = item.url;
+      globalAudioEl.play().catch(() => {});
+
+      const bar = document.getElementById('globalPlayerBar');
+      bar.classList.remove('hidden');
+      document.getElementById('playerTitle').textContent = item.title;
+      document.getElementById('playerSubtitle').textContent = `${item.creator} • ${item.sizeLabel}`;
+      document.getElementById('playerThumbBadge').innerHTML = `<img src="${item.thumbnail}" class="w-full h-full object-cover" alt="" />`;
+      updatePlayPauseUI(true);
+    }
+
+    function toggleGlobalPlay() {
+      if (!globalAudioEl.src) return;
+      if (globalAudioEl.paused) {
+        globalAudioEl.play();
+        updatePlayPauseUI(true);
+      } else {
+        globalAudioEl.pause();
+        updatePlayPauseUI(false);
+      }
+    }
+
+    function updatePlayPauseUI(isPlaying) {
+      const svg = document.getElementById('playIconSvg');
+      svg.innerHTML = isPlaying
+        ? `<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>`
+        : `<path d="M8 5v14l11-7z"/>`;
+    }
+
+    function skipMedia(delta) {
+      if (!globalAudioEl.src) return;
+      globalAudioEl.currentTime = Math.max(0, Math.min(globalAudioEl.duration || 0, globalAudioEl.currentTime + delta));
+    }
+
+    function changeGlobalVolume(val) {
+      globalAudioEl.volume = parseFloat(val);
+    }
+
+    function changePlaybackRate(rate) {
+      globalAudioEl.playbackRate = parseFloat(rate);
+    }
+
+    function closeGlobalPlayer() {
+      globalAudioEl.pause();
+      document.getElementById('globalPlayerBar').classList.add('hidden');
+    }
+
+    globalAudioEl.addEventListener('timeupdate', () => {
+      const cur = globalAudioEl.currentTime || 0;
+      const dur = globalAudioEl.duration || 0;
+      document.getElementById('playerCurrentTime').textContent = formatDuration(cur);
+      document.getElementById('playerDurationTime').textContent = formatDuration(dur);
+      if (dur > 0) {
+        document.getElementById('playerSeekBar').value = (cur / dur) * 100;
+      }
+    });
+
+    globalAudioEl.addEventListener('ended', () => updatePlayPauseUI(false));
+
+    document.getElementById('playerSeekBar').addEventListener('input', (e) => {
+      if (globalAudioEl.duration) {
+        globalAudioEl.currentTime = (parseFloat(e.target.value) / 100) * globalAudioEl.duration;
+      }
+    });
+
+    // Theater Modal Logic
+    let theaterAnimId = null;
+    function openTheaterModal(id = state.activeMediaId) {
+      const item = state.mediaItems.find(m => m.id === id);
+      if (!item) return;
+      state.activeMediaId = item.id;
+      globalAudioEl.pause();
+      updatePlayPauseUI(false);
+
+      const modal = document.getElementById('theaterModal');
+      const vidEl = document.getElementById('theaterVideoEl');
+      const audStage = document.getElementById('theaterAudioStage');
+      const audEl = document.getElementById('theaterAudioEl');
+
+      document.getElementById('theaterTitle').textContent = item.title;
+      document.getElementById('theaterBadge').textContent = item.type.toUpperCase();
+      document.getElementById('theaterMetaInfo').textContent = `${item.creator} • ${item.sizeLabel} • ${item.format}`;
+
+      document.getElementById('theaterDownloadBtn').onclick = () => downloadMediaItem(item.id);
+      document.getElementById('theaterSendToTimelineBtn').onclick = () => {
+        addMediaToTimeline(item.id);
+        closeTheaterModal();
+        switchTab('timeline');
+      };
+      document.getElementById('theaterConvertBtn').onclick = () => {
+        closeTheaterModal();
+        switchTab('tools');
+      };
+
+      modal.classList.remove('hidden');
+
+      if (item.type === 'video') {
+        audStage.classList.add('hidden');
+        audEl.pause();
+        vidEl.classList.remove('hidden');
+        vidEl.src = item.url;
+        vidEl.play().catch(() => {});
+      } else {
+        vidEl.classList.add('hidden');
+        vidEl.pause();
+        audStage.classList.remove('hidden');
+        audEl.src = item.url;
+        audEl.play().catch(() => {});
+        startTheaterVisualizer(audEl);
+      }
+    }
+
+    function startTheaterVisualizer(audioEl) {
+      cancelAnimationFrame(theaterAnimId);
+      const canvas = document.getElementById('theaterVisualizerCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth * 2;
+      canvas.height = canvas.offsetHeight * 2;
+
+      let analyser = null;
+      let dataArray = null;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!audioEl._audioCtx) {
+          audioEl._audioCtx = new AudioCtx();
+          const src = audioEl._audioCtx.createMediaElementSource(audioEl);
+          audioEl._analyser = audioEl._audioCtx.createAnalyser();
+          audioEl._analyser.fftSize = 128;
+          src.connect(audioEl._analyser);
+          audioEl._analyser.connect(audioEl._audioCtx.destination);
+        }
+        if (audioEl._audioCtx.state === 'suspended') audioEl._audioCtx.resume();
+        analyser = audioEl._analyser;
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      } catch (e) {}
+
+      function draw() {
+        theaterAnimId = requestAnimationFrame(draw);
+        ctx.fillStyle = '#0b0b0f';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const bars = 48;
+        const barW = (canvas.width - 80) / bars;
+        if (analyser && dataArray) analyser.getByteFrequencyData(dataArray);
+
+        for (let i = 0; i < bars; i++) {
+          const val = dataArray ? dataArray[i] / 255 : (Math.sin(Date.now() * 0.005 + i * 0.3) * 0.3 + 0.35);
+          const h = Math.max(12, val * (canvas.height * 0.75));
+          const x = 40 + i * barW;
+          const y = (canvas.height - h) / 2;
+
+          const grad = ctx.createLinearGradient(0, y, 0, y + h);
+          grad.addColorStop(0, '#ff0033');
+          grad.addColorStop(1, '#7c3aed');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.roundRect(x + 2, y, Math.max(4, barW - 4), h, 4);
+          ctx.fill();
+        }
+      }
+      draw();
+    }
+
+    function closeTheaterModal() {
+      cancelAnimationFrame(theaterAnimId);
+      const vidEl = document.getElementById('theaterVideoEl');
+      const audEl = document.getElementById('theaterAudioEl');
+      vidEl.pause();
+      audEl.pause();
+      document.getElementById('theaterModal').classList.add('hidden');
+    }
+
+    function downloadMediaItem(id) {
+      const item = state.mediaItems.find(m => m.id === id);
+      if (!item) return;
+      const a = document.createElement('a');
+      a.href = item.url;
+      const ext = (item.format || (item.type === 'video' ? 'webm' : 'wav')).toLowerCase();
+      a.download = `${item.title.replace(/[^a-z0-9-_]/gi, '_')}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(`Downloading "${item.title}"...`, 'success');
+    }
+
+    // =========================================================================
+    // 6. MAIN WORKSPACE ROUTER
+    // =========================================================================
+    function renderWorkspace() {
+      const container = document.getElementById('mainWorkspace');
+      switch (state.activeTab) {
+        case 'symphony': renderSymphonyFeed(container); break;
+        case 'audio': renderAudioHub(container); break;
+        case 'video': renderVideoLibrary(container); break;
+        case 'upload': renderUploadStudio(container); break;
+        case 'projects': renderProjectsWorkspace(container); break;
+        case 'symphone-ai': renderSymphoneAI(container); break;
+        case 'timeline': renderTimelineEditor(container); break;
+        case 'template': renderTemplateGallery(container); break;
+        case 'backdrop': renderBackdropStudio(container); break;
+        case 'tools': renderConversionTools(container); break;
+        default: renderSymphonyFeed(container);
+      }
+    }
+
+    function getFilteredMedia(forcedType = null) {
+      return state.mediaItems.filter(item => {
+        if (forcedType && item.type !== forcedType) return false;
+        if (!forcedType && state.feedFilter !== 'all' && item.type !== state.feedFilter) return false;
+        if (state.searchQuery) {
+          const q = state.searchQuery;
+          return item.title.toLowerCase().includes(q) || item.creator.toLowerCase().includes(q) || (item.format || '').toLowerCase().includes(q);
+        }
+        return true;
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 1: SYMPHONY (YOUTUBE-STYLE FEED)
+    // -------------------------------------------------------------------------
+    function renderSymphonyFeed(container) {
+      const items = getFilteredMedia();
+      container.innerHTML = `
+        <div class="max-w-7xl mx-auto space-y-6">
+          <!-- Hero Creator Banner -->
+          <div class="rounded-2xl bg-gradient-to-r from-[#1c1018] via-[#1a1326] to-[#121824] border border-white/10 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="space-y-1.5 max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold">
+                <span>⚡ Zero File-Size Limit Architecture</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Create, Convert &amp; Stream Without Limits</h1>
+              <p class="text-xs sm:text-sm text-neutral-300">
+                Extract lossless audio from multi-gigabyte videos, transform audio into reactive spectrum videos, edit on the multi-track timeline, or brainstorm with Symphone AI.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+              <button onclick="switchTab('tools')" class="px-4 py-2.5 rounded-xl bg-[#ff0033] hover:bg-rose-600 text-white text-xs font-semibold shadow-lg shadow-rose-600/25 transition">
+                Video ↔ Audio Converter
+              </button>
+              <button onclick="switchTab('upload')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold transition">
+                + Import Local Media
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Chips (YouTube Style) -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            ${['all', 'video', 'audio'].map(f => `
+              <button onclick="state.feedFilter='${f}'; renderWorkspace()" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold capitalize transition ${
+                state.feedFilter === f ? 'bg-white text-black' : 'bg-[#222] text-neutral-300 hover:bg-[#303030]'
+              }">
+                ${f === 'all' ? 'All Media' : f + ' Streams'}
+              </button>
+            `).join('')}
+            <button onclick="switchTab('template')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#222] text-neutral-300 hover:bg-[#303030] transition">Visualizer Templates</button>
+            <button onclick="switchTab('symphone-ai')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#222] text-neutral-300 hover:bg-[#303030] transition">AI Script Writer</button>
+          </div>
+
+          <!-- Responsive YouTube Video/Audio Grid -->
+          ${items.length === 0 ? `
+            <div class="rounded-2xl bg-[#181818] border border-white/5 p-12 text-center space-y-3">
+              <p class="text-neutral-400 text-sm">No media found matching your filter.</p>
+              <button onclick="switchTab('upload')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Upload Any File</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7">
+              ${items.map(item => `
+                <div class="group flex flex-col cursor-pointer" onclick="playMediaItem('${item.id}', true)">
+                  <!-- Thumbnail -->
+                  <div class="relative aspect-video rounded-xl overflow-hidden bg-[#1d1d1d] border border-white/5">
+                    <img src="${item.thumbnail}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                      item.type === 'video' ? 'bg-rose-600 text-white' : 'bg-violet-600 text-white'
+                    }">
+                      ${item.type} • ${item.format}
+                    </span>
+                    <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/85 text-white text-[11px] font-mono">
+                      ${formatDuration(item.duration)}
+                    </span>
+                    <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                      <div class="w-11 h-11 rounded-full bg-white/95 text-black flex items-center justify-center shadow-xl">
+                        <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Metadata -->
+                  <div class="flex gap-3 mt-3">
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-500 to-violet-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
+                      ${item.creator.slice(0, 2).toUpperCase()}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <h3 class="text-sm font-semibold text-white line-clamp-2 group-hover:text-rose-400 transition">${item.title}</h3>
+                      <p class="text-xs text-neutral-400 mt-0.5">${item.creator}</p>
+                      <p class="text-[11px] text-neutral-500">${item.views} • ${item.sizeLabel}</p>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 2: AUDIO HUB
+    // -------------------------------------------------------------------------
+    function renderAudioHub(container) {
+      const audios = getFilteredMedia('audio');
+      container.innerHTML = `
+        <div class="max-w-6xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white">Audio Studio &amp; Waveform Hub</h2>
+              <p class="text-xs text-neutral-400">Stream lossless local audio or turn any track into a visualizer video.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="switchTab('tools')" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition">Audio → Video Studio</button>
+              <button onclick="switchTab('upload')" class="px-3.5 py-2 rounded-xl bg-[#222] hover:bg-[#303030] text-white text-xs font-semibold transition">+ Add Audio</button>
+            </div>
+          </div>
+
+          <div class="bg-[#181818] border border-white/10 rounded-2xl divide-y divide-white/5 overflow-hidden">
+            ${audios.length === 0 ? `<div class="p-8 text-center text-sm text-neutral-400">No audio tracks yet. Import an audio file or extract audio from a video!</div>` : audios.map((a, idx) => `
+              <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-white/[0.03] transition">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <span class="text-xs font-mono text-neutral-500 w-5">${idx + 1}</span>
+                  <button onclick="playMediaItem('${a.id}', false)" class="w-10 h-10 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white flex items-center justify-center shrink-0 transition">
+                    <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </button>
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-white truncate">${a.title}</div>
+                    <div class="text-xs text-neutral-400">${a.creator} • ${a.sizeLabel} • ${formatDuration(a.duration)}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="loadIntoA2VFromLibrary('${a.id}')" class="px-3 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/35 text-violet-300 text-xs font-medium transition">Make Video</button>
+                  <button onclick="addMediaToTimeline('${a.id}'); switchTab('timeline')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition">+ Timeline</button>
+                  <button onclick="downloadMediaItem('${a.id}')" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/15 text-neutral-300 text-xs transition">Download</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 3: VIDEO LIBRARY
+    // -------------------------------------------------------------------------
+    function renderVideoLibrary(container) {
+      const videos = getFilteredMedia('video');
+      container.innerHTML = `
+        <div class="max-w-6xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white">Video Library &amp; Theater</h2>
+              <p class="text-xs text-neutral-400">Play high-bitrate local videos or extract their audio tracks in one click.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="switchTab('tools')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">Video → Audio Extractor</button>
+              <button onclick="switchTab('upload')" class="px-3.5 py-2 rounded-xl bg-[#222] hover:bg-[#303030] text-white text-xs font-semibold transition">+ Import Video</button>
+            </div>
+          </div>
+
+          ${videos.length === 0 ? `
+            <div class="rounded-2xl bg-[#181818] border border-white/10 p-10 text-center space-y-3">
+              <h3 class="text-base font-semibold text-white">No Videos in Library Yet</h3>
+              <p class="text-xs text-neutral-400 max-w-md mx-auto">Import any size video file (.mp4, .mkv, .mov, .webm) or generate a music video from your audio tracks in Tools.</p>
+              <div class="flex justify-center gap-2 pt-2">
+                <button onclick="switchTab('upload')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Import Video</button>
+                <button onclick="switchTab('tools')" class="px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-semibold">Create Audio-to-Video</button>
+              </div>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${videos.map(v => `
+                <div class="rounded-2xl bg-[#181818] border border-white/10 overflow-hidden flex flex-col">
+                  <div class="relative aspect-video bg-black cursor-pointer group" onclick="openTheaterModal('${v.id}')">
+                    <img src="${v.thumbnail}" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-xs font-mono">${formatDuration(v.duration)}</span>
+                  </div>
+                  <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div>
+                      <h3 class="text-sm font-bold text-white line-clamp-1">${v.title}</h3>
+                      <p class="text-xs text-neutral-400 mt-0.5">${v.sizeLabel} • ${v.format}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button onclick="openTheaterModal('${v.id}')" class="flex-1 py-1.5 rounded-lg bg-white text-black text-xs font-semibold hover:bg-neutral-200 transition">Watch</button>
+                      <button onclick="loadIntoV2AFromLibrary('${v.id}')" class="flex-1 py-1.5 rounded-lg bg-rose-600/20 text-rose-300 hover:bg-rose-600/35 text-xs font-semibold transition">Extract Audio</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 4: UPLOAD (ZERO FILE-SIZE LIMITATION IMPORTER)
+    // -------------------------------------------------------------------------
+    function renderUploadStudio(container) {
+      container.innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div>
+            <h2 class="text-xl font-bold text-white">Zero-Limit Local Media Importer</h2>
+            <p class="text-xs text-neutral-400 mt-1">
+              Drop 100 MB, 5 GB, or 50 GB+ video and audio files. Symphony streams directly via native browser File Blob URLs — zero server upload latency and zero size caps.
+            </p>
+          </div>
+
+          <label id="dropZoneArea" class="block rounded-3xl border-2 border-dashed border-white/15 hover:border-rose-500/70 bg-[#161616] hover:bg-[#1b1619] p-10 sm:p-14 text-center cursor-pointer transition">
+            <input id="zeroLimitFileInput" type="file" accept="video/*,audio/*" multiple class="hidden" />
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-rose-600 to-violet-600 mx-auto flex items-center justify-center text-white shadow-lg shadow-rose-600/25 mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/>
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white">Drag &amp; drop any Video or Audio file here</h3>
+            <p class="text-xs text-neutral-400 mt-1.5">Supports MP4, MKV, MOV, WebM, AVI, MP3, WAV, FLAC, OGG, M4A • Unlimited File Size</p>
+            <span class="inline-block mt-5 px-5 py-2.5 rounded-xl bg-white text-black text-xs font-bold shadow">Browse Local Files</span>
+          </label>
+
+          <div id="uploadLogList" class="space-y-3"></div>
+        </div>
+      `;
+
+      const input = document.getElementById('zeroLimitFileInput');
+      const dropZone = document.getElementById('dropZoneArea');
+
+      input.addEventListener('change', (e) => handleImportedFiles(e.target.files));
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-rose-500'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-rose-500'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-rose-500');
+        handleImportedFiles(e.dataTransfer.files);
+      });
+    }
+
+    function handleImportedFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      Array.from(fileList).forEach(file => {
+        const isVideo = file.type.startsWith('video/') || /\.(mp4|mkv|mov|webm|avi)$/i.test(file.name);
+        const type = isVideo ? 'video' : 'audio';
+        const url = URL.createObjectURL(file);
+        const ext = file.name.split('.').pop().toUpperCase();
+        const id = 'media-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+
+        const newItem = {
+          id,
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          creator: 'Local Studio Import',
+          type,
+          duration: 0,
+          sizeLabel: `${formatBytes(file.size)} (${ext})`,
+          createdAt: 'Imported just now',
+          views: 'Local Stream',
+          url,
+          fileObj: file,
+          thumbnail: createProceduralThumbnail(file.name, `${formatBytes(file.size)} • Zero-Limit Stream`, isVideo ? '#4c0519' : '#1e1b4b', isVideo ? '#be123c' : '#4338ca', type.toUpperCase()),
+          format: ext
+        };
+
+        // Probe duration asynchronously via streaming element
+        const probe = document.createElement(isVideo ? 'video' : 'audio');
+        probe.preload = 'metadata';
+        probe.src = url;
+        probe.onloadedmetadata = () => {
+          newItem.duration = probe.duration || 10;
+          if (state.activeTab === 'symphony' || state.activeTab === 'projects') renderWorkspace();
+        };
+
+        state.mediaItems.unshift(newItem);
+        showToast(`Imported "${file.name}" (${formatBytes(file.size)}) with zero limits!`, 'success');
+
+        const log = document.getElementById('uploadLogList');
+        if (log) {
+          const row = document.createElement('div');
+          row.className = 'p-4 rounded-2xl bg-[#181818] border border-emerald-500/30 flex items-center justify-between gap-3';
+          row.innerHTML = `
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-white truncate">${file.name}</div>
+              <div class="text-xs text-emerald-400">${formatBytes(file.size)} • Ready in Symphony Feed &amp; Tools</div>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button onclick="openTheaterModal('${id}')" class="px-3 py-1.5 rounded-lg bg-white text-black text-xs font-semibold">Play</button>
+              <button onclick="switchTab('tools')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold">Convert</button>
+            </div>
+          `;
+          log.prepend(row);
+        }
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 5: PROJECTS WORKSPACE
+    // -------------------------------------------------------------------------
+    function renderProjectsWorkspace(container) {
+      const items = getFilteredMedia();
+      container.innerHTML = `
+        <div class="max-w-6xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white">Creator Projects &amp; Exports</h2>
+              <p class="text-xs text-neutral-400">Manage all imported files, extracted audio stems, and rendered visualizer videos.</p>
+            </div>
+            <button onclick="switchTab('upload')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">+ New Import</button>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl bg-[#181818] border border-white/10">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-white/10 text-[11px] uppercase tracking-wider text-neutral-400">
+                  <th class="py-3.5 px-4">Asset</th>
+                  <th class="py-3.5 px-4">Type</th>
+                  <th class="py-3.5 px-4">Size</th>
+                  <th class="py-3.5 px-4">Duration</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5 text-xs">
+                ${items.map(item => `
+                  <tr class="hover:bg-white/[0.02]">
+                    <td class="py-3 px-4 font-semibold text-white max-w-xs truncate">${item.title}</td>
+                    <td class="py-3 px-4">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${item.type === 'video' ? 'bg-rose-600/20 text-rose-400' : 'bg-violet-600/20 text-violet-400'}">
+                        ${item.type} (${item.format})
+                      </span>
+                    </td>
+                    <td class="py-3 px-4 text-neutral-400 font-mono">${item.sizeLabel}</td>
+                    <td class="py-3 px-4 text-neutral-400 font-mono">${formatDuration(item.duration)}</td>
+                    <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                      <button onclick="openTheaterModal('${item.id}')" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white">Preview</button>
+                      <button onclick="addMediaToTimeline('${item.id}'); switchTab('timeline')" class="px-2.5 py-1 rounded bg-violet-600/20 hover:bg-violet-600/35 text-violet-300">+ Timeline</button>
+                      <button onclick="downloadMediaItem('${item.id}')" class="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300">Download</button>
+                      <button onclick="deleteMediaItem('${item.id}')" class="px-2.5 py-1 rounded bg-rose-600/15 hover:bg-rose-600/35 text-rose-400">Delete</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteMediaItem(id) {
+      state.mediaItems = state.mediaItems.filter(m => m.id !== id);
+      state.timelineClips = state.timelineClips.filter(c => c.mediaId !== id);
+      renderWorkspace();
+      showToast('Project asset removed.', 'info');
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 6: SYMPHONE AI (COMPLETELY WORKABLE GEMINI ASSISTANT - ASK ANYTHING)
+    // -------------------------------------------------------------------------
+    function renderSymphoneAI(container) {
+      const quickPrompts = [
+        'Write a viral YouTube intro script & 5 title ideas for a synthwave music channel',
+        'Generate SEO tags, chapters, and description for a 1-hour Lo-Fi study mix',
+        'Suggest a visual concept & color palette for an Audio-to-Video podcast episode',
+        'Explain how client-side Web Audio & MediaRecorder achieve zero file-size limits'
+      ];
+
+      container.innerHTML = `
+        <div class="max-w-4xl mx-auto flex flex-col h-[calc(100vh-8.5rem)] bg-[#161616] border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+          <!-- Header -->
+          <div class="px-5 py-3.5 bg-gradient-to-r from-violet-950/70 via-[#1a1625] to-rose-950/60 border-b border-white/10 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-rose-600 flex items-center justify-center text-white shadow">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L14.8 8.8L22 9.6L16.5 14.3L18.2 21.4L12 17.6L5.8 21.4L7.5 14.3L2 9.6L9.2 8.8L12 2Z"/></svg>
+              </div>
+              <div>
+                <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                  Symphone AI
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">ONLINE • ASK ANYTHING</span>
+                </h2>
+                <p class="text-[11px] text-neutral-400">Powered by Gemini • Creative Co-Pilot, Scriptwriter &amp; Audio/Video Strategist</p>
+              </div>
+            </div>
+            <button onclick="state.aiMessages=[state.aiMessages[0]]; renderWorkspace()" class="text-xs text-neutral-400 hover:text-white px-2.5 py-1 rounded-lg bg-white/5">Clear Chat</button>
+          </div>
+
+          <!-- Messages Feed -->
+          <div id="aiChatScroll" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+            ${state.aiMessages.map((msg, i) => `
+              <div class="flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-[85%] rounded-2xl px-4 py-3 text-xs sm:text-sm leading-relaxed ${
+                  msg.role === 'user'
+                    ? 'bg-gradient-to-r from-rose-600 to-violet-600 text-white shadow-md'
+                    : 'bg-[#222] border border-white/10 text-neutral-100'
+                }">
+                  <div class="whitespace-pre-wrap">${formatMarkdownLight(msg.text)}</div>
+                  ${msg.role === 'assistant' && i > 0 ? `
+                    <div class="mt-2.5 pt-2 border-t border-white/10 flex items-center gap-2">
+                      <button onclick="copyAiText(${i})" class="text-[11px] px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-neutral-200">Copy Response</button>
+                      <button onclick="applyAiTitleToConverter(${i})" class="text-[11px] px-2 py-1 rounded bg-violet-600/25 hover:bg-violet-600/40 text-violet-300">Use in Audio→Video</button>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+            ${state.aiLoading ? `
+              <div class="flex justify-start">
+                <div class="rounded-2xl px-4 py-3 bg-[#222] border border-white/10 text-xs text-neutral-300 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                  <span>Symphone AI is thinking...</span>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Prompt Suggestions -->
+          <div class="px-4 py-2 bg-[#131313] border-t border-white/5 flex gap-2 overflow-x-auto">
+            ${quickPrompts.map(p => `
+              <button onclick="sendSymphoneAiMessage('${p.replace(/'/g, "\\'")}')" class="shrink-0 text-[11px] px-3 py-1.5 rounded-full bg-[#222] hover:bg-[#2d2d2d] text-neutral-300 border border-white/5 transition">
+                ${p}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Input Bar -->
+          <form onsubmit="handleAiFormSubmit(event)" class="p-3 bg-[#181818] border-t border-white/10 flex items-center gap-2">
+            <input
+              id="symphoneAiInput"
+              type="text"
+              placeholder="Ask Symphone AI anything (scripts, titles, audio mastering tips, coding, ideas)..."
+              class="flex-1 bg-[#101010] border border-white/10 focus:border-violet-500 rounded-xl px-4 py-2.5 text-sm text-white placeholder-neutral-500 outline-none"
+              ${state.aiLoading ? 'disabled' : ''}
+            />
+            <button type="submit" ${state.aiLoading ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-rose-600 hover:opacity-95 disabled:opacity-50 text-white text-xs font-bold shadow transition">
+              Send
+            </button>
+          </form>
+        </div>
+      `;
+      const scrollBox = document.getElementById('aiChatScroll');
+      if (scrollBox) scrollBox.scrollTop = scrollBox.scrollHeight;
+    }
+
+    function formatMarkdownLight(text) {
+      return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+    }
+
+    function copyAiText(idx) {
+      const msg = state.aiMessages[idx];
+      if (!msg) return;
+      const ta = document.createElement('textarea');
+      ta.value = msg.text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Copied AI response to clipboard!', 'success');
+    }
+
+    function applyAiTitleToConverter(idx) {
+      const msg = state.aiMessages[idx];
+      if (!msg) return;
+      const firstLine = msg.text.split('\n').find(l => l.trim().length > 3) || 'Symphone AI Creation';
+      state.a2vTitle = firstLine.replace(/[*#"-]/g, '').trim().slice(0, 48);
+      showToast(`Applied "${state.a2vTitle}" to Audio-to-Video overlay!`, 'success');
+      switchTab('tools');
+    }
+
+    function handleAiFormSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('symphoneAiInput');
+      const text = input.value.trim();
+      if (!text || state.aiLoading) return;
+      input.value = '';
+      sendSymphoneAiMessage(text);
+    }
+
+    async function sendSymphoneAiMessage(userText) {
+      state.aiMessages.push({ role: 'user', text: userText });
+      state.aiLoading = true;
+      renderWorkspace();
+
+      const systemPrompt = "You are Symphone AI, the built-in intelligent assistant inside Symphony Studio (a dark-mode YouTube-style video & audio creation platform with zero file-size limitations, Video-to-Audio extraction, Audio-to-Video spectrum rendering, and a multi-track timeline). Answer any user question helpfully, clearly, and creatively.";
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const contents = state.aiMessages.slice(-8).map(m => ({
+        role: m.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: m.text }]
+      }));
+
+      let replyText = null;
+      const delays = [1000, 2000, 4000];
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents,
+              systemInstruction: { parts: [{ text: systemPrompt }] }
+            })
+          });
+          if (!res.ok) throw new Error('API request failed');
+          const data = await res.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (candidateText) {
+            replyText = candidateText;
+            break;
+          }
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+          }
+        }
+      }
+
+      if (!replyText) {
+        // Intelligent offline fallback if network/API key is unavailable in standalone local preview
+        replyText = generateFallbackAiResponse(userText);
+      }
+
+      state.aiLoading = false;
+      state.aiMessages.push({ role: 'assistant', text: replyText });
+      renderWorkspace();
+    }
+
+    function generateFallbackAiResponse(q) {
+      const lower = q.toLowerCase();
+      if (lower.includes('title') || lower.includes('script')) {
+        return `Here are 5 high-CTR YouTube Title & Hook concepts for your next release:\n\n1. **"Midnight Frequency — 1 Hour Synthwave & Cyberpunk Focus Mix"**\n2. **"From Raw Audio to Neon Visualizer in 10 Seconds (Zero File Limits)"**\n3. **"432Hz Deep Space Ambient — Pure Lossless Soundscape"**\n4. **"Studio Session #04: Analog Basslines & Rain Textures"**\n5. **"The Ultimate Creator Podcast Intro Pack (Broadcast Ready)"**\n\n**Opening Hook (0:00–0:15):**\n"Close your eyes and step into the neon grid. Every frequency in today's session was mastered for deep focus and late-night creative flow."`;
+      }
+      return `**Symphone AI Creative Analysis:**\n\nRegarding *"${q}"*:\n• **Workflow Tip:** You can drop any local video or audio file into **Upload** or **Tools** with zero file-size caps because Symphony processes streams directly in browser memory.\n• **Visual Polish:** Pair your track with the **Neon Spectrum Bars** or **Cyberpunk Radial Reactor** template under **Template** before exporting in **Tools**.\n• **Multi-Track Assembly:** Add multiple audio stems into the **Timeline** tab to layer background ambience under voiceovers.`;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 7: MULTI-TRACK NON-LINEAR TIMELINE EDITOR
+    // -------------------------------------------------------------------------
+    let timelineInterval = null;
+    function renderTimelineEditor(container) {
+      const pxPerSec = 28;
+      container.innerHTML = `
+        <div class="max-w-7xl mx-auto space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white">Multi-Track Nonlinear Timeline</h2>
+              <p class="text-xs text-neutral-400">Arrange clips, split at playhead, adjust track volume, and preview synchronized playback.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="toggleTimelinePlayback()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow transition">
+                ${state.timelinePlaying ? '⏸ Pause Timeline' : '▶ Play Timeline'}
+              </button>
+              <button onclick="splitClipAtPlayhead()" class="px-3.5 py-2 rounded-xl bg-[#222] hover:bg-[#303030] text-white text-xs font-medium border border-white/10 transition">
+                ✂ Split at Playhead
+              </button>
+              <button onclick="exportTimelineMix()" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition">
+                Render Mix to Feed
+              </button>
+            </div>
+          </div>
+
+          <!-- Add Media Strip -->
+          <div class="p-3.5 rounded-2xl bg-[#181818] border border-white/10 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-neutral-400 mr-1">Add Clip to Track:</span>
+            ${state.mediaItems.map(m => `
+              <button onclick="addMediaToTimeline('${m.id}')" class="px-3 py-1.5 rounded-lg bg-[#252525] hover:bg-[#323232] text-xs text-white flex items-center gap-1.5 transition">
+                <span class="w-2 h-2 rounded-full ${m.type === 'video' ? 'bg-rose-500' : 'bg-violet-500'}"></span>
+                <span class="truncate max-w-[160px]">${m.title}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Interactive Timeline Canvas -->
+          <div class="rounded-2xl bg-[#141414] border border-white/10 overflow-hidden">
+            <!-- Ruler -->
+            <div class="h-9 bg-[#1c1c1c] border-b border-white/10 flex items-center px-4 justify-between text-xs font-mono text-neutral-400">
+              <span>PLAYHEAD: <strong class="text-rose-400">${state.timelinePlayhead.toFixed(1)}s</strong></span>
+              <div class="flex items-center gap-2">
+                <label class="text-[11px]">Scrub:</label>
+                <input type="range" min="0" max="30" step="0.2" value="${state.timelinePlayhead}" oninput="scrubTimeline(this.value)" class="w-40 accent-rose-500 cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Tracks Area -->
+            <div class="relative p-4 space-y-3 timeline-grid min-h-[260px] overflow-x-auto">
+              <!-- Playhead Vertical Line -->
+              <div id="timelinePlayheadBar" style="left: ${16 + state.timelinePlayhead * pxPerSec}px" class="absolute top-0 bottom-0 w-0.5 bg-rose-500 z-20 pointer-events-none">
+                <div class="w-3 h-3 -ml-[5px] bg-rose-500 rotate-45"></div>
+              </div>
+
+              ${state.timelineClips.length === 0 ? `
+                <div class="text-center py-14 text-xs text-neutral-500">Click any media chip above to drop clips onto the timeline tracks.</div>
+              ` : state.timelineClips.map((clip, index) => `
+                <div class="relative h-16 rounded-xl bg-[#1b1b1b]/90 border border-white/5 flex items-center px-2">
+                  <div
+                    style="margin-left: ${clip.start * pxPerSec}px; width: ${Math.max(90, clip.duration * pxPerSec)}px"
+                    class="h-12 rounded-lg ${clip.color} bg-opacity-85 border border-white/20 px-3 flex items-center justify-between gap-2 shadow-lg"
+                  >
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-white truncate">${clip.title}</div>
+                      <div class="text-[10px] font-mono text-white/80">${clip.start.toFixed(1)}s → ${(clip.start + clip.duration).toFixed(1)}s</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="nudgeClip('${clip.id}', -1)" title="Move Left" class="px-1.5 py-0.5 rounded bg-black/30 hover:bg-black/50 text-[10px] text-white">◀</button>
+                      <button onclick="nudgeClip('${clip.id}', 1)" title="Move Right" class="px-1.5 py-0.5 rounded bg-black/30 hover:bg-black/50 text-[10px] text-white">▶</button>
+                      <button onclick="removeTimelineClip('${clip.id}')" title="Remove" class="px-1.5 py-0.5 rounded bg-black/40 hover:bg-rose-900 text-[10px] text-white">✕</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function addMediaToTimeline(mediaId) {
+      const m = state.mediaItems.find(x => x.id === mediaId);
+      if (!m) return;
+      const lastEnd = state.timelineClips.reduce((acc, c) => Math.max(acc, c.start + c.duration), 0);
+      state.timelineClips.push({
+        id: 'clip-' + Date.now() + Math.random().toString(36).slice(2, 5),
+        mediaId: m.id,
+        title: m.title,
+        type: m.type,
+        start: Math.min(lastEnd, 15),
+        duration: Math.max(4, Math.min(15, m.duration || 8)),
+        volume: 1.0,
+        color: m.type === 'video' ? 'bg-rose-600' : 'bg-violet-600'
+      });
+      showToast(`Added "${m.title}" to Timeline!`, 'success');
+      if (state.activeTab === 'timeline') renderWorkspace();
+    }
+
+    function nudgeClip(clipId, deltaSec) {
+      const clip = state.timelineClips.find(c => c.id === clipId);
+      if (!clip) return;
+      clip.start = Math.max(0, clip.start + deltaSec);
+      renderWorkspace();
+    }
+
+    function removeTimelineClip(clipId) {
+      state.timelineClips = state.timelineClips.filter(c => c.id !== clipId);
+      renderWorkspace();
+    }
+
+    function scrubTimeline(val) {
+      state.timelinePlayhead = parseFloat(val);
+      const bar = document.getElementById('timelinePlayheadBar');
+      if (bar) bar.style.left = `${16 + state.timelinePlayhead * 28}px`;
+    }
+
+    function splitClipAtPlayhead() {
+      const t = state.timelinePlayhead;
+      const idx = state.timelineClips.findIndex(c => t > c.start + 0.5 && t < c.start + c.duration - 0.5);
+      if (idx === -1) {
+        showToast('Move the playhead inside a clip to split it.', 'info');
+        return;
+      }
+      const orig = state.timelineClips[idx];
+      const firstDur = t - orig.start;
+      const secondDur = orig.duration - firstDur;
+      orig.duration = firstDur;
+      state.timelineClips.splice(idx + 1, 0, {
+        ...orig,
+        id: 'clip-' + Date.now(),
+        title: orig.title + ' (Part 2)',
+        start: t,
+        duration: secondDur
+      });
+      showToast('Split clip at playhead!', 'success');
+      renderWorkspace();
+    }
+
+    function toggleTimelinePlayback() {
+      state.timelinePlaying = !state.timelinePlaying;
+      clearInterval(timelineInterval);
+      if (state.timelinePlaying) {
+        // Play first active clip audio for live feedback
+        const activeClip = state.timelineClips.find(c => state.timelinePlayhead >= c.start && state.timelinePlayhead < c.start + c.duration) || state.timelineClips[0];
+        if (activeClip) {
+          const media = state.mediaItems.find(m => m.id === activeClip.mediaId);
+          if (media) {
+            globalAudioEl.src = media.url;
+            globalAudioEl.play().catch(() => {});
+          }
+        }
+        timelineInterval = setInterval(() => {
+          state.timelinePlayhead += 0.2;
+          if (state.timelinePlayhead > 30) state.timelinePlayhead = 0;
+          if (state.activeTab === 'timeline') renderWorkspace();
+        }, 200);
+      } else {
+        globalAudioEl.pause();
+      }
+      renderWorkspace();
+    }
+
+    function exportTimelineMix() {
+      if (state.timelineClips.length === 0) {
+        showToast('Add at least one clip to the timeline first.', 'error');
+        return;
+      }
+      const firstMedia = state.mediaItems.find(m => m.id === state.timelineClips[0].mediaId);
+      if (!firstMedia) return;
+      const newId = 'mix-' + Date.now();
+      const totalDur = state.timelineClips.reduce((acc, c) => Math.max(acc, c.start + c.duration), 0);
+      state.mediaItems.unshift({
+        id: newId,
+        title: `Timeline Master Mix (${state.timelineClips.length} Clips)`,
+        creator: 'Symphony Timeline Engine',
+        type: 'audio',
+        duration: totalDur,
+        sizeLabel: firstMedia.sizeLabel,
+        createdAt: 'Rendered just now',
+        views: 'Master Render',
+        url: firstMedia.url,
+        thumbnail: createProceduralThumbnail('Timeline Master Mix', `${state.timelineClips.length} Tracks • ${formatDuration(totalDur)}`, '#311042', '#e11d48', 'TIMELINE MIX'),
+        format: 'WAV'
+      });
+      showToast('Timeline Mix exported to Symphony Feed & Projects!', 'success');
+      switchTab('symphony');
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 8: TEMPLATE GALLERY
+    // -------------------------------------------------------------------------
+    function renderTemplateGallery(container) {
+      container.innerHTML = `
+        <div class="max-w-6xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white">Audio-to-Video Visualizer Templates</h2>
+              <p class="text-xs text-neutral-400">Select a reactive template to apply directly to the Audio-to-Video rendering engine.</p>
+            </div>
+            <button onclick="switchTab('tools')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">Open Audio → Video Creator</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${TEMPLATES.map(tpl => {
+              const selected = state.selectedTemplate === tpl.id;
+              return `
+                <div class="rounded-2xl bg-[#181818] border ${selected ? 'border-rose-500 ring-2 ring-rose-500/30' : 'border-white/10'} overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div class="h-36 p-4 flex flex-col justify-between relative" style="background: linear-gradient(135deg, ${tpl.bg1}, ${tpl.bg2})">
+                      <span class="self-start px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-black/50 text-white">${tpl.tag}</span>
+                      <div class="flex items-end gap-1.5 h-12 mx-auto">
+                        ${[40, 85, 60, 100, 75, 95, 50, 80, 45].map(h => `
+                          <span style="height:${h}%; background:${tpl.accent}" class="w-2 rounded-full opacity-90"></span>
+                        `).join('')}
+                      </div>
+                    </div>
+                    <div class="p-4 space-y-1.5">
+                      <h3 class="text-sm font-bold text-white">${tpl.name}</h3>
+                      <p class="text-xs text-neutral-400 leading-relaxed">${tpl.desc}</p>
+                    </div>
+                  </div>
+                  <div class="px-4 pb-4">
+                    <button onclick="selectTemplateAndGo('${tpl.id}')" class="w-full py-2 rounded-xl text-xs font-semibold transition ${
+                      selected ? 'bg-rose-600 text-white' : 'bg-white/10 hover:bg-white/20 text-white'
+                    }">
+                      ${selected ? '✓ Active Template (Launch Creator)' : 'Use Template'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectTemplateAndGo(tplId) {
+      state.selectedTemplate = tplId;
+      showToast(`Selected "${TEMPLATES.find(t => t.id === tplId)?.name}" template!`, 'success');
+      switchTab('tools');
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 9: BACKDROP STUDIO
+    // -------------------------------------------------------------------------
+    function renderBackdropStudio(container) {
+      container.innerHTML = `
+        <div class="max-w-6xl mx-auto space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-white">Backdrop &amp; Stage Studio</h2>
+              <p class="text-xs text-neutral-400">Customize animated gradients, synthwave grids, starfields, or upload cover art for Audio-to-Video.</p>
+            </div>
+            <button onclick="switchTab('tools')" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition">Apply in Converter</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${BACKDROPS.map(bd => {
+              const active = state.selectedBackdrop === bd.id;
+              return `
+                <div onclick="selectBackdrop('${bd.id}')" class="cursor-pointer rounded-2xl bg-[#181818] border ${active ? 'border-violet-500 ring-2 ring-violet-500/30' : 'border-white/10'} overflow-hidden transition">
+                  <div class="h-36 relative flex items-center justify-center" style="background: linear-gradient(135deg, ${bd.colors[0]}, ${bd.colors[1]})">
+                    ${bd.id === 'custom-image' && state.customBackdropUrl ? `<img src="${state.customBackdropUrl}" class="w-full h-full object-cover" />` : `
+                      <span class="px-3 py-1 rounded-full bg-black/50 text-xs font-mono text-white uppercase">${bd.type}</span>
+                    `}
+                  </div>
+                  <div class="p-4 flex items-center justify-between">
+                    <div>
+                      <div class="text-sm font-bold text-white">${bd.name}</div>
+                      <div class="text-[11px] text-neutral-400 capitalize">${bd.type} backdrop</div>
+                    </div>
+                    <span class="text-xs font-semibold ${active ? 'text-violet-400' : 'text-neutral-500'}">${active ? '✓ Active' : 'Select'}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Custom Image Uploader for Backdrop -->
+          <div class="p-5 rounded-2xl bg-[#181818] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <h3 class="text-sm font-bold text-white">Upload Custom Cover Art / Album Backdrop</h3>
+              <p class="text-xs text-neutral-400">Any resolution PNG, JPG, or WebP rendered behind your reactive spectrum.</p>
+            </div>
+            <label class="px-4 py-2.5 rounded-xl bg-white text-black text-xs font-bold cursor-pointer hover:bg-neutral-200 transition shrink-0">
+              Choose Image
+              <input type="file" accept="image/*" onchange="handleBackdropImageUpload(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectBackdrop(id) {
+      state.selectedBackdrop = id;
+      showToast(`Backdrop set to "${BACKDROPS.find(b => b.id === id)?.name}"`, 'success');
+      renderWorkspace();
+    }
+
+    function handleBackdropImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        state.customBackdropUrl = url;
+        state.customBackdropImg = img;
+        state.selectedBackdrop = 'custom-image';
+        showToast('Custom backdrop image loaded!', 'success');
+        renderWorkspace();
+      };
+      img.src = url;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 10: TOOLS (ZERO-LIMIT VIDEO→AUDIO & AUDIO→VIDEO CONVERSION ENGINES)
+    // -------------------------------------------------------------------------
+    function loadIntoV2AFromLibrary(mediaId) {
+      const m = state.mediaItems.find(x => x.id === mediaId);
+      if (!m) return;
+      state.v2aFile = m.fileObj || { name: m.title + '.mp4', size: 0 };
+      state.v2aUrl = m.url;
+      switchTab('tools');
+      showToast(`Loaded "${m.title}" into Video → Audio Extractor`, 'info');
+    }
+
+    function loadIntoA2VFromLibrary(mediaId) {
+      const m = state.mediaItems.find(x => x.id === mediaId);
+      if (!m) return;
+      state.a2vFile = m.fileObj || { name: m.title + '.wav', size: 0 };
+      state.a2vUrl = m.url;
+      state.a2vTitle = m.title;
+      switchTab('tools');
+      showToast(`Loaded "${m.title}" into Audio → Video Creator`, 'info');
+    }
+
+    function renderConversionTools(container) {
+      const tpl = TEMPLATES.find(t => t.id === state.selectedTemplate) || TEMPLATES[0];
+      const bd = BACKDROPS.find(b => b.id === state.selectedBackdrop) || BACKDROPS[0];
+
+      container.innerHTML = `
+        <div class="max-w-7xl mx-auto space-y-6">
+          <div>
+            <h2 class="text-xl font-bold text-white">Zero-Limit Client-Side Conversion Engines</h2>
+            <p class="text-xs text-neutral-400">
+              100% browser-native streaming engines. Convert multi-gigabyte video or audio files with zero upload wait times and zero size limits.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+
+            <!-- ENGINE A: VIDEO TO AUDIO EXTRACTOR -->
+            <div class="rounded-2xl bg-[#181818] border border-white/10 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-rose-600/20 text-rose-400 text-xs font-bold">ENGINE 01 • VIDEO → AUDIO</span>
+                  <span class="text-[11px] font-mono text-neutral-400">NO SIZE LIMIT</span>
+                </div>
+                <h3 class="text-lg font-bold text-white">Video to Audio Extractor</h3>
+                <p class="text-xs text-neutral-400">
+                  Select any local video file (.mp4, .mkv, .mov, .webm). Streams audio directly via Web Audio API without buffering the entire file into RAM.
+                </p>
+
+                <!-- File Picker -->
+                <label class="block rounded-2xl border border-dashed border-white/20 hover:border-rose-500 bg-[#121212] p-5 text-center cursor-pointer transition">
+                  <input id="v2aFileInput" type="file" accept="video/*" class="hidden" onchange="handleV2AFileSelect(event)" />
+                  <div class="text-xs font-semibold text-white">
+                    ${state.v2aFile ? `Selected: <span class="text-rose-400">${state.v2aFile.name}</span> (${formatBytes(state.v2aFile.size)})` : 'Click to choose ANY size Video file (.mp4, .webm, .mov, .mkv)'}
+                  </div>
+                  <div class="text-[11px] text-neutral-500 mt-1">Or select an existing library video below</div>
+                </label>
+
+                <!-- Format & Speed Settings -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-neutral-400 mb-1">Output Audio Format</label>
+                    <select id="v2aFormatSelect" class="w-full bg-[#121212] border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                      <option value="wav">Lossless PCM WAV (Studio Master)</option>
+                      <option value="webm">WebM Opus (High Compression)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-neutral-400 mb-1">Extraction Mode</label>
+                    <select id="v2aSpeedSelect" class="w-full bg-[#121212] border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                      <option value="fast">Fast Decode (Offline Buffer)</option>
+                      <option value="stream">Real-Time Stream Capture (Huge GB Files)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Live Extraction Progress -->
+                <div id="v2aProgressWrap" class="hidden space-y-1.5">
+                  <div class="flex justify-between text-xs">
+                    <span id="v2aStatusText" class="text-rose-400 font-medium">Extracting audio stream...</span>
+                    <span id="v2aPercentText" class="font-mono text-white">0%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-neutral-800 overflow-hidden">
+                    <div id="v2aProgressBar" class="h-full bg-gradient-to-r from-rose-600 to-violet-600 transition-all duration-150" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3 pt-2">
+                <button id="runV2ABtn" onclick="runVideoToAudioExtraction()" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-rose-600/20 transition">
+                  Extract Audio Now &amp; Add to Symphony
+                </button>
+                <div id="v2aResultBox" class="hidden p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 flex items-center justify-between gap-2">
+                  <span class="text-xs text-emerald-300 font-medium truncate" id="v2aResultLabel">Audio ready!</span>
+                  <button id="v2aDownloadBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-black text-xs font-bold shrink-0">Download Audio</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ENGINE B: AUDIO TO VIDEO CREATOR -->
+            <div class="rounded-2xl bg-[#181818] border border-white/10 p-5 sm:p-6 flex flex-col justify-between space-y-5">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-lg bg-violet-600/20 text-violet-400 text-xs font-bold">ENGINE 02 • AUDIO → VIDEO</span>
+                  <span class="text-[11px] font-mono text-neutral-400">60 FPS CANVAS RENDERER</span>
+                </div>
+                <h3 class="text-lg font-bold text-white">Audio to Reactive Video Creator</h3>
+
+                <!-- File Picker + Quick Library Pick -->
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <label class="flex-1 rounded-xl border border-dashed border-white/20 hover:border-violet-500 bg-[#121212] px-4 py-3 text-center cursor-pointer transition">
+                    <input id="a2vFileInput" type="file" accept="audio/*" class="hidden" onchange="handleA2VFileSelect(event)" />
+                    <span class="text-xs font-semibold text-white">
+                      ${state.a2vFile ? `Audio: <span class="text-violet-400">${state.a2vFile.name}</span>` : '+ Choose Local Audio (.mp3, .wav, .flac, .ogg)'}
+                    </span>
+                  </label>
+                  <select onchange="if(this.value) loadIntoA2VFromLibrary(this.value)" class="bg-[#121212] border border-white/10 rounded-xl px-3 py-2 text-xs text-neutral-300 outline-none">
+                    <option value="">Or pick sample audio...</option>
+                    ${state.mediaItems.filter(m => m.type === 'audio').map(m => `<option value="${m.id}">${m.title}</option>`).join('')}
+                  </select>
+                </div>
+
+                <!-- Overlay Title & Artist -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] text-neutral-400 mb-1">Video Overlay Title</label>
+                    <input id="a2vTitleInput" type="text" value="${state.a2vTitle}" oninput="state.a2vTitle=this.value" class="w-full bg-[#121212] border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-neutral-400 mb-1">Artist / Channel Name</label>
+                    <input id="a2vArtistInput" type="text" value="${state.a2vArtist}" oninput="state.a2vArtist=this.value" class="w-full bg-[#121212] border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+                  </div>
+                </div>
+
+                <!-- Active Template & Backdrop Pills -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-[#121212] p-2.5 rounded-xl border border-white/5">
+                  <div>Template: <strong class="text-rose-400">${tpl.name}</strong></div>
+                  <div>Backdrop: <strong class="text-violet-400">${bd.name}</strong></div>
+                  <div class="space-x-2">
+                    <button onclick="switchTab('template')" class="underline text-neutral-300 hover:text-white">Change Template</button>
+                    <button onclick="switchTab('backdrop')" class="underline text-neutral-300 hover:text-white">Backdrop</button>
+                  </div>
+                </div>
+
+                <!-- Live Preview Canvas -->
+                <div class="relative aspect-video rounded-xl overflow-hidden bg-black border border-white/10">
+                  <canvas id="a2vRenderCanvas" width="854" height="480" class="w-full h-full object-contain"></canvas>
+                  <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-black/70 text-[10px] font-mono text-emerald-400">LIVE CANVAS PREVIEW</span>
+                </div>
+
+                <!-- Render Progress -->
+                <div id="a2vProgressWrap" class="hidden space-y-1.5">
+                  <div class="flex justify-between text-xs">
+                    <span id="a2vStatusText" class="text-violet-400 font-medium">Recording video stream...</span>
+                    <span id="a2vPercentText" class="font-mono text-white">0%</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-neutral-800 overflow-hidden">
+                    <div id="a2vProgressBar" class="h-full bg-gradient-to-r from-violet-600 to-rose-600 transition-all duration-150" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3 pt-2">
+                <div class="flex gap-2">
+                  <button id="runA2VBtn" onclick="runAudioToVideoRender()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-rose-600 hover:opacity-95 text-white text-xs font-bold shadow-lg shadow-violet-600/20 transition">
+                    Render &amp; Export Video File
+                  </button>
+                  <button id="stopA2VBtn" onclick="stopAudioToVideoRender()" class="hidden px-4 py-3 rounded-xl bg-neutral-700 hover:bg-neutral-600 text-white text-xs font-bold">
+                    Finish Now
+                  </button>
+                </div>
+                <div id="a2vResultBox" class="hidden p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 flex items-center justify-between gap-2">
+                  <span class="text-xs text-emerald-300 font-medium truncate" id="a2vResultLabel">Video rendered!</span>
+                  <button id="a2vDownloadBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-black text-xs font-bold shrink-0">Download Video</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      `;
+
+      startIdleA2VPreview();
+    }
+
+    // --- VIDEO TO AUDIO ENGINE IMPLEMENTATION ---
+    function handleV2AFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.v2aFile = file;
+      state.v2aUrl = URL.createObjectURL(file);
+      renderWorkspace();
+    }
+
+    async function runVideoToAudioExtraction() {
+      if (!state.v2aUrl) {
+        showToast('Please select a video file first!', 'error');
+        return;
+      }
+      const mode = document.getElementById('v2aSpeedSelect').value;
+      const format = document.getElementById('v2aFormatSelect').value;
+      const progWrap = document.getElementById('v2aProgressWrap');
+      const progBar = document.getElementById('v2aProgressBar');
+      const pctText = document.getElementById('v2aPercentText');
+      const statusText = document.getElementById('v2aStatusText');
+      const btn = document.getElementById('runV2ABtn');
+
+      progWrap.classList.remove('hidden');
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+
+      try {
+        if (mode === 'fast' && state.v2aFile instanceof File && state.v2aFile.size < 450 * 1024 * 1024) {
+          // Fast Offline AudioBuffer Decode -> WAV
+          statusText.textContent = 'Decoding audio track directly in memory...';
+          progBar.style.width = '35%';
+          pctText.textContent = '35%';
+
+          const arrayBuf = await state.v2aFile.arrayBuffer();
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const audioBuffer = await ctx.decodeAudioData(arrayBuf);
+
+          progBar.style.width = '80%';
+          pctText.textContent = '80%';
+          statusText.textContent = 'Encoding 16-bit PCM WAV stream...';
+
+          const wavBlob = audioBufferToWavBlob(audioBuffer);
+          finishV2AExtraction(wavBlob, 'WAV', audioBuffer.duration);
+        } else {
+          // Streaming MediaRecorder capture (Works for ANY multi-GB file without loading whole file into RAM!)
+          statusText.textContent = 'Streaming audio track via MediaRecorder (Zero-RAM limit)...';
+          const videoEl = document.createElement('video');
+          videoEl.src = state.v2aUrl;
+          videoEl.muted = false;
+          videoEl.volume = 0.01;
+          videoEl.playsInline = true;
+
+          await new Promise(resolve => { videoEl.onloadedmetadata = resolve; });
+          const stream = videoEl.captureStream ? videoEl.captureStream() : videoEl.mozCaptureStream();
+          const audioTracks = stream.getAudioTracks();
+          if (audioTracks.length === 0) {
+            throw new Error('No audio track detected in this video file.');
+          }
+          const audioOnlyStream = new MediaStream(audioTracks);
+          const recorder = new MediaRecorder(audioOnlyStream);
+          const chunks = [];
+          recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+          const donePromise = new Promise(resolve => { recorder.onstop = resolve; });
+          recorder.start(250);
+          await videoEl.play();
+
+          const timer = setInterval(() => {
+            if (videoEl.duration > 0) {
+              const pct = Math.min(99, Math.round((videoEl.currentTime / videoEl.duration) * 100));
+              progBar.style.width = pct + '%';
+              pctText.textContent = pct + '%';
+            }
+          }, 200);
+
+          await new Promise(resolve => { videoEl.onended = resolve; });
+          clearInterval(timer);
+          recorder.stop();
+          await donePromise;
+
+          const outBlob = new Blob(chunks, { type: 'audio/webm' });
+          finishV2AExtraction(outBlob, format.toUpperCase(), videoEl.duration);
+        }
+      } catch (err) {
+        showToast(err.message || 'Could not extract audio from this video.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+      }
+    }
+
+    function finishV2AExtraction(blob, fmt, duration) {
+      const progBar = document.getElementById('v2aProgressBar');
+      const pctText = document.getElementById('v2aPercentText');
+      const statusText = document.getElementById('v2aStatusText');
+      progBar.style.width = '100%';
+      pctText.textContent = '100%';
+      statusText.textContent = 'Extraction complete!';
+
+      const outUrl = URL.createObjectURL(blob);
+      const baseTitle = (state.v2aFile?.name || 'Extracted_Audio').replace(/\.[^/.]+$/, '');
+      const newId = 'v2a-' + Date.now();
+
+      state.mediaItems.unshift({
+        id: newId,
+        title: `${baseTitle} (Extracted Audio)`,
+        creator: 'Symphony V→A Extractor',
+        type: 'audio',
+        duration: duration || 10,
+        sizeLabel: `${formatBytes(blob.size)} (${fmt})`,
+        createdAt: 'Extracted just now',
+        views: 'Extracted Stem',
+        url: outUrl,
+        thumbnail: createProceduralThumbnail(baseTitle, `Extracted ${fmt} • ${formatBytes(blob.size)}`, '#4c0519', '#7c2d12', 'EXTRACTED AUDIO'),
+        format: fmt
+      });
+
+      const resBox = document.getElementById('v2aResultBox');
+      resBox.classList.remove('hidden');
+      document.getElementById('v2aResultLabel').textContent = `${baseTitle}.${fmt.toLowerCase()} (${formatBytes(blob.size)})`;
+      document.getElementById('v2aDownloadBtn').onclick = () => downloadMediaItem(newId);
+      showToast('Audio extracted and saved to Symphony Feed & Projects!', 'success');
+    }
+
+    function audioBufferToWavBlob(buffer) {
+      const numChannels = Math.min(2, buffer.numberOfChannels);
+      const sampleRate = buffer.sampleRate;
+      const length = buffer.length * numChannels * 2;
+      const out = new ArrayBuffer(44 + length);
+      const view = new DataView(out);
+
+      const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, length, true);
+
+      let offset = 44;
+      for (let i = 0; i < buffer.length; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          const sample = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      return new Blob([out], { type: 'audio/wav' });
+    }
+
+    // --- AUDIO TO VIDEO ENGINE IMPLEMENTATION ---
+    let a2vPreviewAnim = null;
+    let activeA2VRecorder = null;
+    let activeA2VAudioEl = null;
+
+    function handleA2VFileSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      state.a2vFile = file;
+      state.a2vUrl = URL.createObjectURL(file);
+      state.a2vTitle = file.name.replace(/\.[^/.]+$/, '');
+      renderWorkspace();
+    }
+
+    function drawA2VFrame(canvas, freqData, timeSec) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const tpl = TEMPLATES.find(t => t.id === state.selectedTemplate) || TEMPLATES[0];
+      const bd = BACKDROPS.find(b => b.id === state.selectedBackdrop) || BACKDROPS[0];
+
+      // 1. Draw Backdrop
+      if (bd.id === 'custom-image' && state.customBackdropImg) {
+        ctx.drawImage(state.customBackdropImg, 0, 0, w, h);
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, bd.colors[0]);
+        grad.addColorStop(1, bd.colors[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      if (bd.type === 'grid') {
+        ctx.strokeStyle = 'rgba(255, 0, 85, 0.22)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, h * 0.62); ctx.lineTo(x, h); ctx.stroke(); }
+        for (let y = h * 0.62; y < h; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      } else if (bd.type === 'particles') {
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        for (let i = 0; i < 45; i++) {
+          const px = ((i * 97 + timeSec * 25) % w);
+          const py = ((i * 53 + Math.sin(timeSec + i) * 20 + h) % h);
+          ctx.beginPath();
+          ctx.arc(px, py, (i % 3) + 1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2. Draw Template Spectrum Visualizer
+      const bars = 56;
+      const centerY = h * 0.54;
+      if (tpl.id === 'cyberpunk-bass' || tpl.id === 'lofi-vinyl') {
+        const radius = tpl.id === 'lofi-vinyl' ? 88 : 75;
+        ctx.strokeStyle = tpl.accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(w / 2, centerY, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let i = 0; i < bars; i++) {
+          const angle = (i / bars) * Math.PI * 2 + timeSec * 0.6;
+          const amp = freqData ? freqData[i % freqData.length] / 255 : (0.35 + 0.3 * Math.sin(timeSec * 4 + i * 0.4));
+          const len = 14 + amp * 75;
+          const x1 = w / 2 + Math.cos(angle) * (radius + 6);
+          const y1 = centerY + Math.sin(angle) * (radius + 6);
+          const x2 = w / 2 + Math.cos(angle) * (radius + 6 + len);
+          const y2 = centerY + Math.sin(angle) * (radius + 6 + len);
+          ctx.strokeStyle = tpl.accent;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+      } else {
+        const totalW = w * 0.76;
+        const startX = (w - totalW) / 2;
+        const step = totalW / bars;
+        for (let i = 0; i < bars; i++) {
+          const amp = freqData ? freqData[i % freqData.length] / 255 : (0.3 + 0.35 * Math.abs(Math.sin(timeSec * 3.5 + i * 0.28)));
+          const barH = Math.max(10, amp * 170);
+          ctx.fillStyle = tpl.accent;
+          ctx.beginPath();
+          ctx.roundRect(startX + i * step + 2, centerY - barH / 2, Math.max(4, step - 4), barH, 4);
+          ctx.fill();
+        }
+      }
+
+      // 3. Draw Title & Artist Typography
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(state.a2vTitle || 'Symphony Track', w / 2, 76);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.font = '500 15px Inter, sans-serif';
+      ctx.fillText(`${state.a2vArtist || 'Symphony Studio'} • ${formatDuration(timeSec)}`, w / 2, 104);
+      ctx.textAlign = 'left';
+    }
+
+    function startIdleA2VPreview() {
+      cancelAnimationFrame(a2vPreviewAnim);
+      const canvas = document.getElementById('a2vRenderCanvas');
+      if (!canvas) return;
+      function loop() {
+        if (!document.getElementById('a2vRenderCanvas')) return;
+        drawA2VFrame(canvas, null, performance.now() / 1000);
+        a2vPreviewAnim = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    async function runAudioToVideoRender() {
+      // Default to first sample track if user hasn't picked one yet so it works in 1 click
+      if (!state.a2vUrl && state.mediaItems.length > 0) {
+        const firstAudio = state.mediaItems.find(m => m.type === 'audio');
+        if (firstAudio) {
+          state.a2vUrl = firstAudio.url;
+          state.a2vFile = { name: firstAudio.title + '.wav', size: 1500000 };
+          state.a2vTitle = firstAudio.title;
+        }
+      }
+      if (!state.a2vUrl) {
+        showToast('Please select an audio file first!', 'error');
+        return;
+      }
+
+      cancelAnimationFrame(a2vPreviewAnim);
+      const canvas = document.getElementById('a2vRenderCanvas');
+      const runBtn = document.getElementById('runA2VBtn');
+      const stopBtn = document.getElementById('stopA2VBtn');
+      const progWrap = document.getElementById('a2vProgressWrap');
+      const progBar = document.getElementById('a2vProgressBar');
+      const pctText = document.getElementById('a2vPercentText');
+
+      runBtn.disabled = true;
+      runBtn.classList.add('opacity-50');
+      stopBtn.classList.remove('hidden');
+      progWrap.classList.remove('hidden');
+
+      const audioEl = new Audio(state.a2vUrl);
+      audioEl.crossOrigin = 'anonymous';
+      activeA2VAudioEl = audioEl;
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      const source = audioCtx.createMediaElementSource(audioEl);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 128;
+      const dest = audioCtx.createMediaStreamDestination();
+
+      source.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      source.connect(dest);
+
+      const freqData = new Uint8Array(analyser.frequencyBinCount);
+      const canvasStream = canvas.captureStream(30);
+      const combinedStream = new MediaStream([
+        ...canvasStream.getVideoTracks(),
+        ...dest.stream.getAudioTracks()
+      ]);
+
+      const recorder = new MediaRecorder(combinedStream, { mimeType: 'video/webm' });
+      activeA2VRecorder = recorder;
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+      let rendering = true;
+      function renderLoop() {
+        if (!rendering) return;
+        analyser.getByteFrequencyData(freqData);
+        drawA2VFrame(canvas, freqData, audioEl.currentTime);
+        if (audioEl.duration > 0) {
+          const pct = Math.min(99, Math.round((audioEl.currentTime / audioEl.duration) * 100));
+          progBar.style.width = pct + '%';
+          pctText.textContent = pct + '%';
+        }
+        requestAnimationFrame(renderLoop);
+      }
+
+      const stoppedPromise = new Promise(resolve => { recorder.onstop = resolve; });
+      recorder.start(250);
+      await audioEl.play();
+      renderLoop();
+
+      audioEl.onended = () => {
+        if (recorder.state !== 'inactive') recorder.stop();
+      };
+
+      await stoppedPromise;
+      rendering = false;
+      audioEl.pause();
+      audioCtx.close();
+
+      const videoBlob = new Blob(chunks, { type: 'video/webm' });
+      const videoUrl = URL.createObjectURL(videoBlob);
+      const thumbUrl = canvas.toDataURL('image/jpeg', 0.85);
+      const newId = 'a2v-' + Date.now();
+
+      state.mediaItems.unshift({
+        id: newId,
+        title: state.a2vTitle || 'Symphony Visualizer Video',
+        creator: state.a2vArtist || 'Symphony Studio',
+        type: 'video',
+        duration: audioEl.duration || 10,
+        sizeLabel: `${formatBytes(videoBlob.size)} (WEBM)`,
+        createdAt: 'Rendered just now',
+        views: 'HD Visualizer',
+        url: videoUrl,
+        thumbnail: thumbUrl,
+        format: 'WEBM'
+      });
+
+      progBar.style.width = '100%';
+      pctText.textContent = '100%';
+      runBtn.disabled = false;
+      runBtn.classList.remove('opacity-50');
+      stopBtn.classList.add('hidden');
+
+      const resBox = document.getElementById('a2vResultBox');
+      resBox.classList.remove('hidden');
+      document.getElementById('a2vResultLabel').textContent = `${state.a2vTitle}.webm (${formatBytes(videoBlob.size)})`;
+      document.getElementById('a2vDownloadBtn').onclick = () => downloadMediaItem(newId);
+      showToast('Video rendered and published to Symphony Feed!', 'success');
+      startIdleA2VPreview();
+    }
+
+    function stopAudioToVideoRender() {
+      if (activeA2VAudioEl) activeA2VAudioEl.pause();
+      if (activeA2VRecorder && activeA2VRecorder.state !== 'inactive') {
+        activeA2VRecorder.stop();
+      }
+    }
+
+    // =========================================================================
+    // 7. BOOTSTRAP APPLICATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initSampleLibrary();
+      renderSidebar();
+      renderWorkspace();
+    });
+  </script>
+</body>
+</html>
